@@ -3,328 +3,509 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ZikiStore - Top Up Langsung</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    <title>OpenTrip Ghost Adventure | Wajib Di Izinin OrangTua</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
     
     <style>
-        /* --- STYLE CSS SAMA SEPERTI SEBELUMNYA --- */
+        /* --- CSS VARIABLES & RESET --- */
         :root {
-            --bg-dark: #09090b; --bg-card: #18181b;
-            --primary: #8b5cf6; --accent: #06b6d4;
-            --text-main: #f4f4f5; --text-muted: #a1a1aa;
-            --gradient: linear-gradient(135deg, var(--primary), var(--accent));
+            --primary: #8a2be2; /* BlueViolet */
+            --accent: #00ff88; /* Neon Green */
+            --dark: #050505;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --text: #e0e0e0;
         }
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
-        body { background-color: var(--bg-dark); color: var(--text-main); overflow-x: hidden; }
-        
-        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
-        .hidden { display: none !important; }
-        
-        nav { display: flex; justify-content: space-between; align-items: center; padding: 20px 40px; background: rgba(24, 24, 27, 0.95); position: sticky; top: 0; z-index: 100; border-bottom: 1px solid rgba(139, 92, 246, 0.2); }
-        .logo { font-family: 'Orbitron', sans-serif; font-size: 1.8rem; font-weight: 700; background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-        
-        .hero { text-align: center; padding: 80px 20px; background: radial-gradient(circle at center, rgba(139, 92, 246, 0.15) 0%, transparent 70%); }
-        .hero h1 { font-size: 3rem; margin-bottom: 10px; font-family: 'Orbitron', sans-serif; }
-        
-        .grid-title { margin: 40px 0 20px; font-s;ize: 1.5rem; border-left: 5px solid var(--primary); padding-left: 15px; }
-        .game-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 15px; }
-        .game-card { background: var(--bg-card); border-radius: 15px; overflow: hidden; border: 1px solid rgba(255,255,255,0.05); transition: 0.3s; cursor: pointer; }
-        .game-card:hover { transform: translateY(-5px); border-color: var(--primary); }
-        .game-card img { width: 100%; height: 160px; object-fit: cover; }
-        .game-info { padding: 15px; text-align: center; font-weight: 600; font-size: 0.9rem; }
 
-        /* MODAL */
-        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(5px); display: flex; justify-content: center; align-items: center; z-index: 1000; opacity: 0; pointer-events: none; transition: 0.3s; }
-        .modal-overlay.active { opacity: 1; pointer-events: all; }
-        .modal-content { background: var(--bg-card); width: 95%; max-width: 500px; border-radius: 20px; padding: 25px; border: 1px solid var(--primary); box-shadow: 0 0 50px rgba(139, 92, 246, 0.2); max-height: 90vh; overflow-y: auto; transform: scale(0.9); transition: 0.3s; position: relative; }
-        .modal-overlay.active .modal-content { transform: scale(1); }
-        .close-btn { position: absolute; top: 15px; right: 20px; font-size: 1.5rem; cursor: pointer; color: var(--text-muted); }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
 
-        /* FORM */
-        .form-group { margin-bottom: 20px; }
-        .form-label { display: block; margin-bottom: 8px; font-size: 0.9rem; color: var(--accent); font-weight: 600; }
-        input { width: 100%; background: #27272a; border: 1px solid #3f3f46; padding: 12px; border-radius: 8px; color: white; outline: none; }
-        input:focus { border-color: var(--primary); }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--dark);
+            color: var(--text);
+            overflow-x: hidden;
+            background-image: radial-gradient(circle at 50% 50%, #1a0b2e 0%, #000000 100%);
+        }
 
-        .item-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-        .item-box { background: #27272a; padding: 15px; border-radius: 10px; text-align: center; cursor: pointer; border: 1px solid transparent; }
-        .item-box:hover { background: #3f3f46; }
-        .item-box.selected { border-color: var(--accent); background: rgba(6, 182, 212, 0.1); }
-        .price-tag { display: block; color: var(--primary); font-weight: bold; margin-top: 5px; }
+        /* --- UTILITIES & ANIMATIONS --- */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
 
-        /* PAYMENT */
-        .payment-option { display: flex; align-items: center; gap: 12px; background: #27272a; padding: 12px; border-radius: 8px; margin-bottom: 8px; cursor: pointer; border: 1px solid transparent; }
-        .payment-option.selected { border-color: var(--primary); background: rgba(139, 92, 246, 0.1); }
-        .payment-details b { display: block; font-size: 0.95rem; }
-        .payment-details small { color: var(--accent); font-size: 0.85rem; }
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
 
-        /* QR DISPLAY */
-        #qrisDisplay { text-align: center; margin: 20px 0; display: none; }
-        #qrisDisplay img { width: 200px; height: 200px; border: 5px solid white; border-radius: 10px; }
+        @keyframes glow {
+            0% { box-shadow: 0 0 5px var(--primary); }
+            50% { box-shadow: 0 0 20px var(--primary), 0 0 10px var(--accent); }
+            100% { box-shadow: 0 0 5px var(--primary); }
+        }
 
-        .btn-pay { width: 100%; padding: 15px; background: var(--gradient); border: none; border-radius: 50px; color: white; font-weight: bold; font-size: 1.1rem; cursor: pointer; margin-top: 10px; }
-        .btn-pay:hover { transform: scale(1.02); }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
 
-        /* PAYMENT POPUP OVERLAY */
-        .payment-status { display: none; text-align: center; }
-        .copy-box { background: #000; padding: 10px; border-radius: 8px; margin: 10px 0; font-family: monospace; font-size: 1.2rem; border: 1px dashed var(--text-muted); }
-        .btn-wa-confirm { background: #25D366; color: white; border: none; padding: 10px; width: 100%; border-radius: 8px; margin-top: 10px; font-weight: bold; cursor: pointer; }
+        /* --- HEADER --- */
+        header {
+            padding: 20px 0;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(138, 43, 226, 0.3);
+        }
 
-        footer { text-align: center; padding: 30px; margin-top: 50px; color: var(--text-muted); border-top: 1px solid #333; }
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: 'Creepster', cursive;
+            font-size: 2rem;
+            color: var(--accent);
+            text-shadow: 0 0 10px var(--accent);
+            letter-spacing: 2px;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            margin-left: 30px;
+            font-weight: 500;
+            transition: 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+            text-shadow: 0 0 8px var(--primary);
+        }
+
+        /* --- HERO SECTION --- */
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: url('https://iili.io/fReUasf.th.jpg') no-repeat center center/cover;
+            opacity: 0.3;
+            z-index: -1;
+        }
+
+        .hero-content h1 {
+            font-family: 'Creepster', cursive;
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: white;
+            animation: fadeIn 1s ease-out;
+        }
+
+        .hero-content p {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            animation: fadeIn 1.5s ease-out;
+        }
+
+        .btn-main {
+            padding: 15px 40px;
+            background: transparent;
+            border: 2px solid var(--primary);
+            color: white;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: 0.4s;
+            position: relative;
+            overflow: hidden;
+            border-radius: 30px;
+            font-weight: bold;
+            text-decoration: none;
+            display: inline-block;
+            animation: fadeIn 2s ease-out;
+        }
+
+        .btn-main:hover {
+            background: var(--primary);
+            box-shadow: 0 0 20px var(--primary);
+            transform: scale(1.05);
+        }
+
+        /* --- PACKAGES SECTION --- */
+        .packages {
+            padding: 100px 0;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 50px;
+            color: var(--accent);
+            font-family: 'Creepster', cursive;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            transition: 0.4s;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(5px);
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            border-color: var(--primary);
+            box-shadow: 0 10px 30px rgba(138, 43, 226, 0.2);
+        }
+
+        .card-img {
+            width: 100%;
+            height: 200px;
+            background-color: #333;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            object-fit: cover;
+        }
+
+        .card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            color: white;
+        }
+
+        .price {
+            font-size: 1.2rem;
+            color: var(--accent);
+            font-weight: bold;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .features {
+            list-style: none;
+            margin-bottom: 20px;
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+
+        .features li {
+            margin-bottom: 5px;
+        }
+
+        .features li::before {
+            content: "⛰️";
+            margin-right: 10px;
+        }
+
+        .btn-book {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(45deg, var(--primary), #5e17eb);
+            border: none;
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .btn-book:hover {
+            opacity: 0.9;
+            letter-spacing: 1px;
+        }
+
+        /* --- MODAL (POPUP) --- */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+            backdrop-filter: blur(5px);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: #111;
+            padding: 40px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            border: 1px solid var(--primary);
+            box-shadow: 0 0 30px rgba(138, 43, 226, 0.3);
+            position: relative;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .close {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            color: #aaa;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover { color: var(--accent); }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--accent);
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            background: #222;
+            border: 1px solid #444;
+            color: white;
+            border-radius: 5px;
+            outline: none;
+        }
+
+        .form-group input:focus {
+            border-color: var(--primary);
+        }
+
+        .btn-wa {
+            width: 100%;
+            padding: 15px;
+            background-color: #25D366; /* WA Color */
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: 0.3s;
+        }
+
+        .btn-wa:hover {
+            background-color: #1ebc57;
+            box-shadow: 0 0 15px #25D366;
+        }
+
+        /* --- FOOTER --- */
+        footer {
+            text-align: center;
+            padding: 40px;
+            border-top: 1px solid #333;
+            color: #666;
+            margin-top: 50px;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .hero-content h1 { font-size: 2.5rem; }
+            .nav-links { display: none; } /* Simplified for mobile */
+        }
     </style>
 </head>
 <body>
 
-    <nav>
-        <div class="logo"><i class="fas fa-gamepad"></i> ZIKI STORE</div>
-    </nav>
-
-    <section class="hero">
+    <header>
         <div class="container">
-            <h1>WELCOME TO<br><span>ZIKI STORE</span></h1>
-            <p>Top Up Game Cepat, Aman, Terpercaya & 100% Legal</p>
+            <nav>
+                <div class="logo">GhostAdventure</div>
+                <div class="nav-links">
+                    <a href="#hero">Beranda</a>
+                    <a href="#packages">Paket Trip</a>
+                    <a href="#contact">Kontak</a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <section id="hero" class="hero">
+        <div class="container hero-content">
+            <h1>Open Trip</h1>
+            <p>Bergabunglah dengan Open Trip paling Keren di Indonesia. Rasakan sensasi bersama teman-teman untuk hiking dan bersenang senang.</p>
+            <a href="#packages" class="btn-main">Lihat Jadwal Trip</a>
         </div>
     </section>
 
-    <div class="container">
-        <h2 class="grid-title">🔥 Game Populer</h2>
-        <div class="game-grid" id="gameContainer"></div>
-    </div>
+    <section id="packages" class="packages">
+        <div class="container">
+            <h2 class="section-title">Pilih Lokasi Kalau Minat</h2>
+            <div class="grid">
+                <div class="card">
+                    <img src="https://iili.io/fRexOpR.th.jpg">
+                    <h3>Gunung Prau Via Patak Banteng</h3>
+                    <span class="price">Rp 350.000 / orang</span>
+                    <ul class="features">
+                        <li>Berangkat Barengan</li>
+                        <li>Panitia Selalu Akitf</li>
+                        <li>Snack & Kopi Hitam</li>
+                        <li>Siap Melindungi mu</li>
+                    </ul>
+                    <button class="btn-book" onclick="openModal('Gunung Prau Via Patak Banteng', '350000')">Booking Sekarang</button>
+                </div>
 
-    <div class="modal-overlay" id="orderModal">
+                <div class="card">
+                    <img src="https://iili.io/fReGoKJ.th.jpg">
+                    <h3>Camping Gunung Rinjani</h3>
+                    <span class="price">Rp 2.000.000 / orang</span>
+                    <ul class="features">
+                        <li>Menginap</li>
+                        <li>Bersenang senang</li>
+                        <li>Makan Malam Api Unggun</li>
+                        <li>Dokumentasi On</li>
+                    </ul>
+                    <button class="btn-book" onclick="openModal('Camping Gunung Rinjani', '2000000')">Booking Sekarang</button>
+                </div>
+
+                <div class="card">
+                    <img src="https://iili.io/fReMlX1.th.jpg">
+                    <h3>Gunung Gajah</h3>
+                    <span class="price">Rp 50.000 / orang</span>
+                    <ul class="features">
+                        <li>Ndaki Ekstrem</li>
+                        <li>Uji Nyali(Opsional)</li>
+                        <li>Senter & Helm Safety</li>
+                        <li>Dokumentasi On</li>
+                    </ul>
+                    <button class="btn-book" onclick="openModal('Gunung Gajah', '200000')">Booking Sekarang</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div id="bookingModal" class="modal">
         <div class="modal-content">
-            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2 style="color: var(--primary); margin-bottom: 20px; font-family: 'Creepster', cursive;">Konfirmasi Pesanan</h2>
             
-            <div id="orderForm">
-                <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px;">
-                    <img id="modalImg" src="" style="width: 60px; height: 60px; border-radius: 12px; object-fit: cover;">
-                    <div>
-                        <h3 id="modalTitle">Game Name</h3>
-                        <p style="font-size:0.8rem; color:var(--text-muted)">Layanan 24 Jam</p>
-                    </div>
-                </div>
-
+            <form id="bookingForm" onsubmit="sendToWhatsApp(event)">
                 <div class="form-group">
-                    <label class="form-label">1. Masukkan ID Akun</label>
-                    <div style="display: flex; gap: 10px;">
-                        <input type="text" id="userId" placeholder="User ID">
-                        <input type="text" id="zoneId" placeholder="Zone ID" style="display:none; width: 40%;">
-                    </div>
+                    <label>Paket Dipilih</label>
+                    <input type="text" id="selectedPackage" readonly style="background: #333; cursor: not-allowed;">
                 </div>
-
-                <div class="form-group">
-                    <label class="form-label">2. Pilih Nominal</label>
-                    <div class="item-list" id="itemList"></div>
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label">3. Metode Pembayaran</label>
-                    
-                    <div class="payment-option" onclick="selectPayment(this, 'QRIS', '')">
-                        <i class="fas fa-qrcode"></i>
-                        <div class="payment-details"><b>QRIS</b><small>Scan Langsung</small></div>
-                    </div>
-                    
-                    <div class="payment-option" onclick="selectPayment(this, 'DANA', '081227886730', 'https://link.dana.id/')">
-                        <i class="fas fa-wallet" style="color:#008cff"></i>
-                        <div class="payment-details"><b>DANA</b><small>Buka Aplikasi</small></div>
-                    </div>
-                    
-                    <div class="payment-option" onclick="selectPayment(this, 'GOPAY', '081227886730', 'gojek://')">
-                        <i class="fas fa-wallet" style="color:#00ff40"></i>
-                        <div class="payment-details"><b>GoPay</b><small>Buka Aplikasi</small></div>
-                    </div>
-                    
-                    <div class="payment-option" onclick="selectPayment(this, 'SHOPEEPAY, '085712288410', 'shopeepayid://')">
-                        <i class="fas fa-wallet" style="color:#ff6600"></i>
-                        <div class="payment-details"><b>ShopeePay</b><small>Buka Aplikasi</small></div>
-                    </div>
-
-                    <div class="payment-option" onclick="selectPayment(this, 'BANK', '901244930487')">
-                        <i class="fas fa-university" style="color:#ff5e00"></i>
-                        <div class="payment-details"><b>SeaBank</b><small>Transfer Manual</small></div>
-                    </div>
-                </div>
-
-                <div id="qrisDisplay">
-                    <img src="https://iili.io/fRMSfHl.th.jpg" alt="QRIS Code">
-                    <p style="margin-top:5px; font-size:0.8rem; color:var(--accent)">Scan menggunakan e-wallet apa saja</p>
-                </div>
-
-                <div style="border-top:1px solid #333; padding-top:15px; margin-top:20px;">
-                    <div style="display:flex; justify-content:space-between; margin-bottom: 10px;">
-                        <span>Total Bayar:</span>
-                        <span id="totalPrice" style="font-weight:bold; color:var(--accent)">Rp 0</span>
-                    </div>
-                    <button class="btn-pay" onclick="executePayment()">
-                        <i class="fas fa-credit-card"></i> BAYAR SEKARANG
-                    </button>
-                </div>
-            </div>
-
-            <div id="paymentConfirm" class="payment-status">
-                <i class="fas fa-check-circle" style="font-size: 3rem; color: var(--primary); margin-bottom: 15px;"></i>
-                <h3>Lanjutkan Pembayaran</h3>
-                <p style="color:var(--text-muted); font-size:0.9rem;">Silakan transfer sesuai nominal:</p>
-                <h2 id="finalPrice" style="color:var(--accent); margin: 10px 0;">Rp 0</h2>
                 
-                <p id="payInstruction">Nomor Tujuan:</p>
-                <div class="copy-box" id="targetNumber">-</div>
-                <button onclick="copyNumber()" style="background:transparent; border:1px solid #555; color:white; padding:5px 10px; border-radius:5px; margin-bottom:20px; cursor:pointer;">Salin Nomor</button>
+                <div class="form-group">
+                    <label>Nama Lengkap</label>
+                    <input type="text" id="name" placeholder="Nama Anda" required>
+                </div>
 
-                <a id="deepLinkBtn" href="#" target="_blank" class="btn-pay" style="display:block; text-decoration:none; margin-bottom:10px;">
-                    BUKA APLIKASI PEMBAYARAN
-                </a>
-                
-                <button class="btn-wa-confirm" onclick="confirmToWA()">
-                    <i class="fab fa-whatsapp"></i> KONFIRMASI SUDAH BAYAR
+                <div class="form-group">
+                    <label>Tanggal Keberangkatan</label>
+                    <input type="date" id="date" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Jumlah Peserta</label>
+                    <input type="number" id="pax" min="1" value="1" required>
+                </div>
+
+                <button type="submit" class="btn-wa">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.017-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
+                    Kirim ke WhatsApp
                 </button>
-                <p style="font-size:0.7rem; color:#666; margin-top:10px;">*Wajib konfirmasi ke WA agar pesanan diproses</p>
-            </div>
-
+            </form>
         </div>
     </div>
 
     <footer>
-        <p>&copy; 2025 ZikiStore. CS WhatsApp 628816638463</p>
+        <p>&copy; 2022 OpenTripGhostAdventure. Berani? Kami tunggu di lokasi.</p>
     </footer>
 
     <script>
-        // --- DATA GAME (ZIKI STORE) ---
-        const games = [
-            { id: 'mlbb', name: 'Mobile Legends', img: 'https://iili.io/fRVu8Cb.th.jpg', hasZone: true, items: [{name:'3 DM', price:1500}, {name:'86 DM', price:20000}, {name:'172 DM', price:40000}] },
-            { id: 'ff', name: 'Free Fire', img: 'https://iili.io/fRMzZzJ.th.jpg', hasZone: false, items: [{name:'70 DM', price:10000}, {name:'140 DM', price:20000}, {name:'355 DM', price:50000}] },
-            { id: 'pubg', name: 'PUBG Mobile', img: 'https://iili.io/fRMAbTX.th.jpg', hasZone: false, items: [{name:'60 UC', price:15000}, {name:'325 UC', price:75000}] },
-            { id: 'hok', name: 'Honor of Kings', img: 'https://iili.io/fRM5GWu.th.jpg', hasZone: false, items: [{name:'16 Tokens', price:3000}, {name:'80 Tokens', price:15000}] },
-            { id: 'roblox', name: 'Roblox', img: 'https://iili.io/fRM7WhX.th.jpg', hasZone: false, items: [{name:'800 Robux', price:160000}, {name:'1200 Robux', price:350000}] },
-            { id: 'genshin', name: 'Genshin Impact', img: 'https://iili.io/fRMaMsn.th.jpg', hasZone: true, items: [{name:'60 Genesis', price:16000}, {name:'Welkin Moon', price:79000}] }
-        ]
-
-        let selectedGame, selectedItem, selectedPayMethod, payNumber, payLink;
-
-        // Render Game
-        const container = document.getElementById('gameContainer');
-        games.forEach(g => {
-            container.innerHTML += `<div class="game-card" onclick="openModal('${g.id}')">
-                <img src="${g.img}" alt="${g.name}"><div class="game-info">${g.name}</div>
-            </div>`;
-        });
-
-        // Modal Logic
-        const modal = document.getElementById('orderModal');
-        const orderForm = document.getElementById('orderForm');
-        const paymentConfirm = document.getElementById('paymentConfirm');
-
-        function openModal(gameId) {
-            const game = games.find(g => g.id === gameId);
-            selectedGame = game;
-            selectedItem = null;
-            selectedPayMethod = null;
-
-            document.getElementById('modalTitle').innerText = game.name;
-            document.getElementById('modalImg').src = game.img;
-            document.getElementById('zoneId').style.display = game.hasZone ? 'block' : 'none';
-            document.getElementById('userId').placeholder = gameId === 'roblox' ? "Username" : "User ID";
-
-            // Render Item
-            const list = document.getElementById('itemList');
-            list.innerHTML = '';
-            game.items.forEach(item => {
-                const el = document.createElement('div');
-                el.className = 'item-box';
-                el.innerHTML = `<div>${item.name}</div><span class="price-tag">Rp ${item.price.toLocaleString('id-ID')}</span>`;
-                el.onclick = () => {
-                    document.querySelectorAll('.item-box').forEach(e => e.classList.remove('selected'));
-                    el.classList.add('selected');
-                    selectedItem = item;
-                    document.getElementById('totalPrice').innerText = `Rp ${item.price.toLocaleString('id-ID')}`;
-                };
-                list.appendChild(el);
-            });
-
-            // Reset View
-            orderForm.style.display = 'block';
-            paymentConfirm.style.display = 'none';
-            document.getElementById('qrisDisplay').style.display = 'none';
-            document.querySelectorAll('.payment-option').forEach(e => e.classList.remove('selected'));
-            modal.classList.add('active');
+        // Data Modal
+        const modal = document.getElementById("bookingModal");
+        const packageInput = document.getElementById("selectedPackage");
+        
+        // Fungsi Buka Modal
+        function openModal(packageName, price) {
+            modal.style.display = "flex";
+            packageInput.value = packageName;
         }
 
-        function closeModal() { modal.classList.remove('active'); }
+        // Fungsi Tutup Modal
+        function closeModal() {
+            modal.style.display = "none";
+        }
 
-        // Logic Pilih Pembayaran
-        function selectPayment(el, method, number, link) {
-            document.querySelectorAll('.payment-option').forEach(e => e.classList.remove('selected'));
-            el.classList.add('selected');
-            selectedPayMethod = method;
-            payNumber = number;
-            payLink = link;
-
-            // Jika QRIS, Tampilkan Gambar Langsung
-            if (method === 'QRIS') {
-                document.getElementById('qrisDisplay').style.display = 'block';
-            } else {
-                document.getElementById('qrisDisplay').style.display = 'none';
+        // Tutup modal jika klik di luar area konten
+        window.onclick = function(event) {
+            if (event.target == modal) {
+                closeModal();
             }
         }
 
-        // EKSEKUSI PEMBAYARAN (Klik Bayar Sekarang)
-        function executePayment() {
-            if (!document.getElementById('userId').value) return alert('Isi User ID dulu!');
-            if (selectedGame.hasZone && !document.getElementById('zoneId').value) return alert('Isi Zone ID dulu!');
-            if (!selectedItem) return alert('Pilih Item dulu!');
-            if (!selectedPayMethod) return alert('Pilih Pembayaran!');
+        // LOGIKA PENGIRIMAN WHATSAPP
+        function sendToWhatsApp(e) {
+            e.preventDefault(); // Mencegah reload halaman
 
-            // 1. Jika QRIS, User biasanya sudah scan di layar sebelumnya, langsung konfirmasi
-            if (selectedPayMethod === 'QRIS') {
-                confirmToWA(); // Langsung ke WA kirim bukti
-                return;
-            }
+            // 1. Ambil Data dari Form
+            const packageName = document.getElementById("selectedPackage").value;
+            const name = document.getElementById("name").value;
+            const date = document.getElementById("date").value;
+            const pax = document.getElementById("pax").value;
 
-            // 2. Jika E-Wallet/Bank, Tampilkan Halaman "Lanjut Bayar"
-            orderForm.style.display = 'none';
-            paymentConfirm.style.display = 'block';
+            // 2. Ganti Nomor Admin di sini (Format 628...)
+            const phoneNumber = "6281227886730"; 
 
-            document.getElementById('finalPrice').innerText = `Rp ${selectedItem.price.toLocaleString('id-ID')}`;
-            document.getElementById('targetNumber').innerText = payNumber;
+            // 3. Buat Template Pesan
+            const message = `Halo Admin GhostAdventure 👻,%0A%0ASaya ingin booking trip:%0A` +
+                            `📍 *Paket:* ${packageName}%0A` +
+                            `👤 *Nama:* ${name}%0A` +
+                            `📅 *Tanggal:* ${date}%0A` +
+                            `👥 *Jumlah Peserta:* ${pax} orang%0A%0A` +
+                            `Mohon info ketersediaan dan total pembayaran. Terima kasih.`;
+
+            // 4. Buka WhatsApp
+            const url = `https://wa.me/${phoneNumber}?text=${message}`;
+            window.open(url, '_blank');
             
-            const btnLink = document.getElementById('deepLinkBtn');
-            if (selectedPayMethod === 'BANK') {
-                btnLink.style.display = 'none'; // Bank transfer manual, tidak ada link app
-                document.getElementById('payInstruction').innerText = "*Memakai Metode BANK Wajib Transaksi Di atas 10.000* Silahkan Transfer ke Rekening (SeaBank):";
-            } else {
-                btnLink.style.display = 'block';
-                btnLink.href = payLink; // Set link (dana://, gojek://)
-                btnLink.innerText = `BUKA APLIKASI ${selectedPayMethod}`;
-            }
-        }
-
-        // Copy Nomor
-        function copyNumber() {
-            navigator.clipboard.writeText(payNumber);
-            alert('Nomor berhasil disalin!');
-        }
-
-        // Konfirmasi Akhir ke WA
-        function confirmToWA() {
-            const uid = document.getElementById('userId').value;
-            const zone = document.getElementById('zoneId').value;
-            const adminPhone = "628816638463"; // GANTI NOMOR WA KAMU DISINI
-
-            let msg = `Halo Admin ZikiStore, saya SUDAH BAYAR:\n\n`;
-            msg += `🎮 Game: ${selectedGame.name}\n`;
-            msg += `🆔 ID: ${uid} ${zone ? '('+zone+')' : ''}\n`;
-            msg += `💎 Item: ${selectedItem.name}\n`;
-            msg += `💰 Nominal: Rp ${selectedItem.price.toLocaleString('id-ID')}\n`;
-            msg += `💳 Via: ${selectedPayMethod}\n\n`;
-            msg += `Mohon dicek dan diproses. Terima kasih!`;
-
-            window.open(`https://wa.me/${adminPhone}?text=${encodeURIComponent(msg)}`, '_blank');
+            // 5. Tutup Modal setelah kirim
             closeModal();
         }
-
-        window.onclick = (e) => { if (e.target == modal) closeModal(); }
     </script>
 </body>
 </html>
