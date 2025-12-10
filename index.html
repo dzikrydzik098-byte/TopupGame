@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZikiStore - Top Up Langsung</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- STYLE CSS SAMA SEPERTI SEBELUMNYA --- */
+        :root {
+            --bg-dark: #09090b; --bg-card: #18181b;
+            --primary: #8b5cf6; --accent: #06b6d4;
+            --text-main: #f4f4f5; --text-muted: #a1a1aa;
+            --gradient: linear-gradient(135deg, var(--primary), var(--accent));
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background-color: var(--bg-dark); color: var(--text-main); overflow-x: hidden; }
+        
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .hidden { display: none !important; }
+        
+        nav { display: flex; justify-content: space-between; align-items: center; padding: 20px 40px; background: rgba(24, 24, 27, 0.95); position: sticky; top: 0; z-index: 100; border-bottom: 1px solid rgba(139, 92, 246, 0.2); }
+        .logo { font-family: 'Orbitron', sans-serif; font-size: 1.8rem; font-weight: 700; background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        
+        .hero { text-align: center; padding: 80px 20px; background: radial-gradient(circle at center, rgba(139, 92, 246, 0.15) 0%, transparent 70%); }
+        .hero h1 { font-size: 3rem; margin-bottom: 10px; font-family: 'Orbitron', sans-serif; }
+        
+        .grid-title { margin: 40px 0 20px; font-s;ize: 1.5rem; border-left: 5px solid var(--primary); padding-left: 15px; }
+        .game-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 15px; }
+        .game-card { background: var(--bg-card); border-radius: 15px; overflow: hidden; border: 1px solid rgba(255,255,255,0.05); transition: 0.3s; cursor: pointer; }
+        .game-card:hover { transform: translateY(-5px); border-color: var(--primary); }
+        .game-card img { width: 100%; height: 160px; object-fit: cover; }
+        .game-info { padding: 15px; text-align: center; font-weight: 600; font-size: 0.9rem; }
+
+        /* MODAL */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(5px); display: flex; justify-content: center; align-items: center; z-index: 1000; opacity: 0; pointer-events: none; transition: 0.3s; }
+        .modal-overlay.active { opacity: 1; pointer-events: all; }
+        .modal-content { background: var(--bg-card); width: 95%; max-width: 500px; border-radius: 20px; padding: 25px; border: 1px solid var(--primary); box-shadow: 0 0 50px rgba(139, 92, 246, 0.2); max-height: 90vh; overflow-y: auto; transform: scale(0.9); transition: 0.3s; position: relative; }
+        .modal-overlay.active .modal-content { transform: scale(1); }
+        .close-btn { position: absolute; top: 15px; right: 20px; font-size: 1.5rem; cursor: pointer; color: var(--text-muted); }
+
+        /* FORM */
+        .form-group { margin-bottom: 20px; }
+        .form-label { display: block; margin-bottom: 8px; font-size: 0.9rem; color: var(--accent); font-weight: 600; }
+        input { width: 100%; background: #27272a; border: 1px solid #3f3f46; padding: 12px; border-radius: 8px; color: white; outline: none; }
+        input:focus { border-color: var(--primary); }
+
+        .item-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        .item-box { background: #27272a; padding: 15px; border-radius: 10px; text-align: center; cursor: pointer; border: 1px solid transparent; }
+        .item-box:hover { background: #3f3f46; }
+        .item-box.selected { border-color: var(--accent); background: rgba(6, 182, 212, 0.1); }
+        .price-tag { display: block; color: var(--primary); font-weight: bold; margin-top: 5px; }
+
+        /* PAYMENT */
+        .payment-option { display: flex; align-items: center; gap: 12px; background: #27272a; padding: 12px; border-radius: 8px; margin-bottom: 8px; cursor: pointer; border: 1px solid transparent; }
+        .payment-option.selected { border-color: var(--primary); background: rgba(139, 92, 246, 0.1); }
+        .payment-details b { display: block; font-size: 0.95rem; }
+        .payment-details small { color: var(--accent); font-size: 0.85rem; }
+
+        /* QR DISPLAY */
+        #qrisDisplay { text-align: center; margin: 20px 0; display: none; }
+        #qrisDisplay img { width: 200px; height: 200px; border: 5px solid white; border-radius: 10px; }
+
+        .btn-pay { width: 100%; padding: 15px; background: var(--gradient); border: none; border-radius: 50px; color: white; font-weight: bold; font-size: 1.1rem; cursor: pointer; margin-top: 10px; }
+        .btn-pay:hover { transform: scale(1.02); }
+
+        /* PAYMENT POPUP OVERLAY */
+        .payment-status { display: none; text-align: center; }
+        .copy-box { background: #000; padding: 10px; border-radius: 8px; margin: 10px 0; font-family: monospace; font-size: 1.2rem; border: 1px dashed var(--text-muted); }
+        .btn-wa-confirm { background: #25D366; color: white; border: none; padding: 10px; width: 100%; border-radius: 8px; margin-top: 10px; font-weight: bold; cursor: pointer; }
+
+        footer { text-align: center; padding: 30px; margin-top: 50px; color: var(--text-muted); border-top: 1px solid #333; }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo"><i class="fas fa-gamepad"></i> ZIKI STORE</div>
+    </nav>
+
+    <section class="hero">
+        <div class="container">
+            <h1>WELCOME TO<br><span>ZIKI STORE</span></h1>
+            <p>Top Up Game Cepat, Aman, Terpercaya & 100% Legal</p>
+        </div>
+    </section>
+
+    <div class="container">
+        <h2 class="grid-title">🔥 Game Populer</h2>
+        <div class="game-grid" id="gameContainer"></div>
+    </div>
+
+    <div class="modal-overlay" id="orderModal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            
+            <div id="orderForm">
+                <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px;">
+                    <img id="modalImg" src="" style="width: 60px; height: 60px; border-radius: 12px; object-fit: cover;">
+                    <div>
+                        <h3 id="modalTitle">Game Name</h3>
+                        <p style="font-size:0.8rem; color:var(--text-muted)">Layanan 24 Jam</p>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">1. Masukkan ID Akun</label>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" id="userId" placeholder="User ID">
+                        <input type="text" id="zoneId" placeholder="Zone ID" style="display:none; width: 40%;">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">2. Pilih Nominal</label>
+                    <div class="item-list" id="itemList"></div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">3. Metode Pembayaran</label>
+                    
+                    <div class="payment-option" onclick="selectPayment(this, 'QRIS', '')">
+                        <i class="fas fa-qrcode"></i>
+                        <div class="payment-details"><b>QRIS</b><small>Scan Langsung</small></div>
+                    </div>
+                    
+                    <div class="payment-option" onclick="selectPayment(this, 'DANA', '081227886730', 'https://link.dana.id/')">
+                        <i class="fas fa-wallet" style="color:#008cff"></i>
+                        <div class="payment-details"><b>DANA</b><small>Buka Aplikasi</small></div>
+                    </div>
+                    
+                    <div class="payment-option" onclick="selectPayment(this, 'GOPAY', '081227886730', 'gojek://')">
+                        <i class="fas fa-wallet" style="color:#00ff40"></i>
+                        <div class="payment-details"><b>GoPay</b><small>Buka Aplikasi</small></div>
+                    </div>
+                    
+                    <div class="payment-option" onclick="selectPayment(this, 'SHOPEEPAY, '085712288410', 'shopeepayid://')">
+                        <i class="fas fa-wallet" style="color:#ff6600"></i>
+                        <div class="payment-details"><b>ShopeePay</b><small>Buka Aplikasi</small></div>
+                    </div>
+
+                    <div class="payment-option" onclick="selectPayment(this, 'BANK', '901244930487')">
+                        <i class="fas fa-university" style="color:#ff5e00"></i>
+                        <div class="payment-details"><b>SeaBank</b><small>Transfer Manual</small></div>
+                    </div>
+                </div>
+
+                <div id="qrisDisplay">
+                    <img src="https://iili.io/fRMSfHl.th.jpg" alt="QRIS Code">
+                    <p style="margin-top:5px; font-size:0.8rem; color:var(--accent)">Scan menggunakan e-wallet apa saja</p>
+                </div>
+
+                <div style="border-top:1px solid #333; padding-top:15px; margin-top:20px;">
+                    <div style="display:flex; justify-content:space-between; margin-bottom: 10px;">
+                        <span>Total Bayar:</span>
+                        <span id="totalPrice" style="font-weight:bold; color:var(--accent)">Rp 0</span>
+                    </div>
+                    <button class="btn-pay" onclick="executePayment()">
+                        <i class="fas fa-credit-card"></i> BAYAR SEKARANG
+                    </button>
+                </div>
+            </div>
+
+            <div id="paymentConfirm" class="payment-status">
+                <i class="fas fa-check-circle" style="font-size: 3rem; color: var(--primary); margin-bottom: 15px;"></i>
+                <h3>Lanjutkan Pembayaran</h3>
+                <p style="color:var(--text-muted); font-size:0.9rem;">Silakan transfer sesuai nominal:</p>
+                <h2 id="finalPrice" style="color:var(--accent); margin: 10px 0;">Rp 0</h2>
+                
+                <p id="payInstruction">Nomor Tujuan:</p>
+                <div class="copy-box" id="targetNumber">-</div>
+                <button onclick="copyNumber()" style="background:transparent; border:1px solid #555; color:white; padding:5px 10px; border-radius:5px; margin-bottom:20px; cursor:pointer;">Salin Nomor</button>
+
+                <a id="deepLinkBtn" href="#" target="_blank" class="btn-pay" style="display:block; text-decoration:none; margin-bottom:10px;">
+                    BUKA APLIKASI PEMBAYARAN
+                </a>
+                
+                <button class="btn-wa-confirm" onclick="confirmToWA()">
+                    <i class="fab fa-whatsapp"></i> KONFIRMASI SUDAH BAYAR
+                </button>
+                <p style="font-size:0.7rem; color:#666; margin-top:10px;">*Wajib konfirmasi ke WA agar pesanan diproses</p>
+            </div>
+
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2025 ZikiStore. CS WhatsApp 628816638463</p>
+    </footer>
+
+    <script>
+        // --- DATA GAME (ZIKI STORE) ---
+        const games = [
+            { id: 'mlbb', name: 'Mobile Legends', img: 'https://iili.io/fRVu8Cb.th.jpg', hasZone: true, items: [{name:'3 DM', price:1500}, {name:'86 DM', price:20000}, {name:'172 DM', price:40000}] },
+            { id: 'ff', name: 'Free Fire', img: 'https://iili.io/fRMzZzJ.th.jpg', hasZone: false, items: [{name:'70 DM', price:10000}, {name:'140 DM', price:20000}, {name:'355 DM', price:50000}] },
+            { id: 'pubg', name: 'PUBG Mobile', img: 'https://iili.io/fRMAbTX.th.jpg', hasZone: false, items: [{name:'60 UC', price:15000}, {name:'325 UC', price:75000}] },
+            { id: 'hok', name: 'Honor of Kings', img: 'https://iili.io/fRM5GWu.th.jpg', hasZone: false, items: [{name:'16 Tokens', price:3000}, {name:'80 Tokens', price:15000}] },
+            { id: 'roblox', name: 'Roblox', img: 'https://iili.io/fRM7WhX.th.jpg', hasZone: false, items: [{name:'800 Robux', price:160000}, {name:'1200 Robux', price:350000}] },
+            { id: 'genshin', name: 'Genshin Impact', img: 'https://iili.io/fRMaMsn.th.jpg', hasZone: true, items: [{name:'60 Genesis', price:16000}, {name:'Welkin Moon', price:79000}] }
+        ]
+
+        let selectedGame, selectedItem, selectedPayMethod, payNumber, payLink;
+
+        // Render Game
+        const container = document.getElementById('gameContainer');
+        games.forEach(g => {
+            container.innerHTML += `<div class="game-card" onclick="openModal('${g.id}')">
+                <img src="${g.img}" alt="${g.name}"><div class="game-info">${g.name}</div>
+            </div>`;
+        });
+
+        // Modal Logic
+        const modal = document.getElementById('orderModal');
+        const orderForm = document.getElementById('orderForm');
+        const paymentConfirm = document.getElementById('paymentConfirm');
+
+        function openModal(gameId) {
+            const game = games.find(g => g.id === gameId);
+            selectedGame = game;
+            selectedItem = null;
+            selectedPayMethod = null;
+
+            document.getElementById('modalTitle').innerText = game.name;
+            document.getElementById('modalImg').src = game.img;
+            document.getElementById('zoneId').style.display = game.hasZone ? 'block' : 'none';
+            document.getElementById('userId').placeholder = gameId === 'roblox' ? "Username" : "User ID";
+
+            // Render Item
+            const list = document.getElementById('itemList');
+            list.innerHTML = '';
+            game.items.forEach(item => {
+                const el = document.createElement('div');
+                el.className = 'item-box';
+                el.innerHTML = `<div>${item.name}</div><span class="price-tag">Rp ${item.price.toLocaleString('id-ID')}</span>`;
+                el.onclick = () => {
+                    document.querySelectorAll('.item-box').forEach(e => e.classList.remove('selected'));
+                    el.classList.add('selected');
+                    selectedItem = item;
+                    document.getElementById('totalPrice').innerText = `Rp ${item.price.toLocaleString('id-ID')}`;
+                };
+                list.appendChild(el);
+            });
+
+            // Reset View
+            orderForm.style.display = 'block';
+            paymentConfirm.style.display = 'none';
+            document.getElementById('qrisDisplay').style.display = 'none';
+            document.querySelectorAll('.payment-option').forEach(e => e.classList.remove('selected'));
+            modal.classList.add('active');
+        }
+
+        function closeModal() { modal.classList.remove('active'); }
+
+        // Logic Pilih Pembayaran
+        function selectPayment(el, method, number, link) {
+            document.querySelectorAll('.payment-option').forEach(e => e.classList.remove('selected'));
+            el.classList.add('selected');
+            selectedPayMethod = method;
+            payNumber = number;
+            payLink = link;
+
+            // Jika QRIS, Tampilkan Gambar Langsung
+            if (method === 'QRIS') {
+                document.getElementById('qrisDisplay').style.display = 'block';
+            } else {
+                document.getElementById('qrisDisplay').style.display = 'none';
+            }
+        }
+
+        // EKSEKUSI PEMBAYARAN (Klik Bayar Sekarang)
+        function executePayment() {
+            if (!document.getElementById('userId').value) return alert('Isi User ID dulu!');
+            if (selectedGame.hasZone && !document.getElementById('zoneId').value) return alert('Isi Zone ID dulu!');
+            if (!selectedItem) return alert('Pilih Item dulu!');
+            if (!selectedPayMethod) return alert('Pilih Pembayaran!');
+
+            // 1. Jika QRIS, User biasanya sudah scan di layar sebelumnya, langsung konfirmasi
+            if (selectedPayMethod === 'QRIS') {
+                confirmToWA(); // Langsung ke WA kirim bukti
+                return;
+            }
+
+            // 2. Jika E-Wallet/Bank, Tampilkan Halaman "Lanjut Bayar"
+            orderForm.style.display = 'none';
+            paymentConfirm.style.display = 'block';
+
+            document.getElementById('finalPrice').innerText = `Rp ${selectedItem.price.toLocaleString('id-ID')}`;
+            document.getElementById('targetNumber').innerText = payNumber;
+            
+            const btnLink = document.getElementById('deepLinkBtn');
+            if (selectedPayMethod === 'BANK') {
+                btnLink.style.display = 'none'; // Bank transfer manual, tidak ada link app
+                document.getElementById('payInstruction').innerText = "*Memakai Metode BANK Wajib Transaksi Di atas 10.000* Silahkan Transfer ke Rekening (SeaBank):";
+            } else {
+                btnLink.style.display = 'block';
+                btnLink.href = payLink; // Set link (dana://, gojek://)
+                btnLink.innerText = `BUKA APLIKASI ${selectedPayMethod}`;
+            }
+        }
+
+        // Copy Nomor
+        function copyNumber() {
+            navigator.clipboard.writeText(payNumber);
+            alert('Nomor berhasil disalin!');
+        }
+
+        // Konfirmasi Akhir ke WA
+        function confirmToWA() {
+            const uid = document.getElementById('userId').value;
+            const zone = document.getElementById('zoneId').value;
+            const adminPhone = "628816638463"; // GANTI NOMOR WA KAMU DISINI
+
+            let msg = `Halo Admin ZikiStore, saya SUDAH BAYAR:\n\n`;
+            msg += `🎮 Game: ${selectedGame.name}\n`;
+            msg += `🆔 ID: ${uid} ${zone ? '('+zone+')' : ''}\n`;
+            msg += `💎 Item: ${selectedItem.name}\n`;
+            msg += `💰 Nominal: Rp ${selectedItem.price.toLocaleString('id-ID')}\n`;
+            msg += `💳 Via: ${selectedPayMethod}\n\n`;
+            msg += `Mohon dicek dan diproses. Terima kasih!`;
+
+            window.open(`https://wa.me/${adminPhone}?text=${encodeURIComponent(msg)}`, '_blank');
+            closeModal();
+        }
+
+        window.onclick = (e) => { if (e.target == modal) closeModal(); }
+    </script>
+</body>
+</html>
